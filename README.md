@@ -62,6 +62,150 @@ MobileHybridFrameWork-TestNG
 └── README.md
 ```
 
+### Utilities
+
+Contains reusable framework utilities and configuration handling.
+
+Responsibilities:
+- Element interaction methods.
+- Explicit wait operations.
+- Window and tab handling.
+- Dropdown handling.
+- File upload and download.
+- Screenshot and browser utility operations.
+- Configuration property reading.
+
+### FakerUtils
+FakerUtils is a reusable test data generation utility developed using the Java Faker library.
+
+It generates dynamic and realistic-looking test data to avoid hardcoding test values in automation scripts.
+
+Faker generates a brand-new random value every time you call it, so calling FakerUtils.getUniqueEmail() twice creates two completely different users instead of triggering a "User already registered" error. To test duplicate registration, you must call Faker once, save that value in a variable, and pass that saved variable into both registration attempts.
+
+Available FakerUtils methods:
+| Method    | 	Purpose    |
+|---|---|
+| getName() | Generates a full name |
+| getFirstName() |	Generates a first name |
+| getLastName()	| Generates a last name |
+| getEmail() |	Generates a timestamp-based email address |
+| getPhoneNumber() | Generates a 10-digit phone number starting with 9 |
+| getAddress() | Generates a full address |
+| getStreetAddress() |	Generates a street address |
+| getCity()	| Generates a city |
+| getState() |	Generates a state |
+| getZipCode()	| Generates a ZIP code |
+| getCompanyName() | Generates a company name |
+| getJobTitle()	| Generates a job title |
+
+Usage:
+
+@When("user enters registration details")
+
+public void user_enters_registration_details() {
+
+    String name = FakerUtils.getName();
+    String email = FakerUtils.getEmail();
+    String phone = FakerUtils.getPhoneNumber();
+
+    registrationPage.enterName(name);
+    registrationPage.enterEmail(email);
+    registrationPage.enterPhone(phone);
+}
+### EmailUtils
+
+EmailUtils is a reusable email handling utility developed using Jakarta Mail and Jsoup libraries.
+
+It retrieves OTPs from Gmail using the IMAP protocol and supports automated email-based OTP verification during registration, login and authentication testing.
+
+Responsibilities:
+
+- Connecting to Gmail using secure IMAP.
+
+- Capturing the mailbox state before requesting an OTP.
+
+- Retrieving newly received OTP emails using unique message IDs (UID).
+
+- Filtering emails based on sender address and subject.
+
+- Extracting six-digit OTPs from plain-text and HTML emails.
+
+- Polling the mailbox until the OTP is received or the timeout is reached.
+
+- Preventing the retrieval of previously received OTPs using the captured mailbox state.
+
+Available EmailUtils methods:
+
+| Method | Purpose |
+| --- | ---| 
+|captureMailboxState() | Captures the current mailbox UID and UID validity |
+| getOTP() | Retrieves the latest matching OTP received after capturing the mailbox state |
+
+
+### Required libraries:
+
+Jakarta Mail – Email connection and retrieval.
+
+Jsoup – HTML email content parsing.
+
+Environment configuration:
+
+Configure the following environment variables before execution:
+
+| Variable | Purpose |
+| --- | ---|
+|GMAIL_EMAIL | Gmail email address |
+|GMAIL_APP_PASSWORD | Gmail-generated app password |
+
+
+
+Configure environment variables in Config properties:
+
+ GMAIL_EMAIL "your-email@gmail.com"
+GMAIL_APP_PASSWORD "your-app-password"
+
+
+Usage:
+
+@When("user verifies email OTP")
+public void user_verifies_email_otp() throws Exception {
+
+    EmailUtils.MailboxState mailboxState =
+        EmailUtils.captureMailboxState();
+
+    loginPage.clickSendOTP();
+    String otp = EmailUtils.getOTP(
+        mailboxState,
+        "sender@example.com",
+        "Welcome, OTP received",
+        60
+    );
+
+    loginPage.enterOTP(otp);
+    loginPage.clickVerifyOTP();
+}
+
+ //    otp sender mail --sender@gmail.com
+ 
+//		Mail subject =Welcom,OTP recived 
+
+//		Timeout for fetching otp = 60 sec
+
+
+Guidelines:
+
+- Always capture the mailbox state before requesting an OTP.
+
+- Use the actual sender email address and subject.
+
+- Never hardcode Gmail credentials or app passwords.
+
+- Use dedicated test email accounts for automation.
+
+- Use separate email accounts or reliable email correlation for parallel execution.
+
+- Capture a new mailbox state for every OTP request.
+
 ## 5. Prerequisites
 
 Install and configure the following tools before executing the framework:
