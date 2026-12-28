@@ -104,6 +104,43 @@ Responsibilities:
 - Screenshot and browser utility operations.
 - Configuration property reading.
 
+### FakerUtils
+FakerUtils is a reusable test data generation utility developed using the Java Faker library.
+
+It generates dynamic and realistic-looking test data to avoid hardcoding test values in automation scripts.
+
+Faker generates a brand-new random value every time you call it, so calling FakerUtils.getUniqueEmail() twice creates two completely different users instead of triggering a "User already registered" error. To test duplicate registration, you must call Faker once, save that value in a variable, and pass that saved variable into both registration attempts.
+
+Available FakerUtils methods:
+| Method    | 	Purpose    |
+|---|---|
+| getName() | Generates a full name |
+| getFirstName() |	Generates a first name |
+| getLastName()	| Generates a last name |
+| getEmail() |	Generates a timestamp-based email address |
+| getPhoneNumber() | Generates a 10-digit phone number starting with 9 |
+| getAddress() | Generates a full address |
+| getStreetAddress() |	Generates a street address |
+| getCity()	| Generates a city |
+| getState() |	Generates a state |
+| getZipCode()	| Generates a ZIP code |
+| getCompanyName() | Generates a company name |
+| getJobTitle()	| Generates a job title |
+
+Usage:
+
+@When("user enters registration details")
+
+public void user_enters_registration_details() {
+
+    String name = FakerUtils.getName();
+    String email = FakerUtils.getEmail();
+    String phone = FakerUtils.getPhoneNumber();
+
+    registrationPage.enterName(name);
+    registrationPage.enterEmail(email);
+    registrationPage.enterPhone(phone);
+}
 ### Hooks
 
 Manages scenario-level setup and teardown.
