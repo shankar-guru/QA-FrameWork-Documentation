@@ -141,6 +141,99 @@ public void user_enters_registration_details() {
     registrationPage.enterEmail(email);
     registrationPage.enterPhone(phone);
 }
+### EmailUtils
+
+EmailUtils is a reusable email handling utility developed using Jakarta Mail and Jsoup libraries.
+
+It retrieves OTPs from Gmail using the IMAP protocol and supports automated email-based OTP verification during registration, login and authentication testing.
+
+Responsibilities:
+
+Connecting to Gmail using secure IMAP.
+
+Capturing the mailbox state before requesting an OTP.
+
+Retrieving newly received OTP emails using unique message IDs (UID).
+
+Filtering emails based on sender address and subject.
+
+Extracting six-digit OTPs from plain-text and HTML emails.
+
+Polling the mailbox until the OTP is received or the timeout is reached.
+
+Preventing the retrieval of previously received OTPs using the captured mailbox state.
+
+Available EmailUtils methods:
+
+| Method | Purpose |
+| --- | ---| 
+|captureMailboxState() | Captures the current mailbox UID and UID validity |
+| getOTP() | Retrieves the latest matching OTP received after capturing the mailbox state |
+
+
+### Required libraries:
+
+Jakarta Mail – Email connection and retrieval.
+
+Jsoup – HTML email content parsing.
+
+Environment configuration:
+
+Configure the following environment variables before execution:
+
+| Variable | Purpose |
+| --- | ---|
+|GMAIL_EMAIL | Gmail email address |
+|GMAIL_APP_PASSWORD | Gmail-generated app password |
+
+
+
+Configure environment variables in Config properties:
+
+ GMAIL_EMAIL "your-email@gmail.com"
+GMAIL_APP_PASSWORD "your-app-password"
+
+
+Usage:
+
+@When("user verifies email OTP")
+public void user_verifies_email_otp() throws Exception {
+
+    EmailUtils.MailboxState mailboxState =
+        EmailUtils.captureMailboxState();
+
+    loginPage.clickSendOTP();
+    String otp = EmailUtils.getOTP(
+        mailboxState,
+        "sender@example.com",
+        "Welcome, OTP received",
+        60
+    );
+
+    loginPage.enterOTP(otp);
+    loginPage.clickVerifyOTP();
+}
+
+ //    otp sender mail --sender@gmail.com
+ 
+//		Mail subject =Welcom,OTP recived 
+
+//		Timeout for fetching otp = 60 sec
+
+
+Guidelines:
+
+- Always capture the mailbox state before requesting an OTP.
+
+- Use the actual sender email address and subject.
+
+- Never hardcode Gmail credentials or app passwords.
+
+- Use dedicated test email accounts for automation.
+
+- Use separate email accounts or reliable email correlation for parallel execution.
+
+- Capture a new mailbox state for every OTP request.
 ### Hooks
 
 Manages scenario-level setup and teardown.
